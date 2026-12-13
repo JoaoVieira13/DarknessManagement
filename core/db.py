@@ -275,12 +275,15 @@ def connect(path=None) -> sqlite3.Connection | "TursoConnection":
     Liga à Turso se TURSO_URL e TURSO_TOKEN estiverem definidos e path não for especificado.
     Se path for passado explicitamente (incluindo ':memory:'), usa sempre SQLite local.
     """
-    from core.config import TURSO_URL, TURSO_TOKEN, DB_PATH
+    from core.config import get_turso_url, get_turso_token, get_db_path
 
-    if path is None and TURSO_URL and TURSO_TOKEN:
-        conn = TursoConnection(TURSO_URL, TURSO_TOKEN)
+    turso_url   = get_turso_url()
+    turso_token = get_turso_token()
+
+    if path is None and turso_url and turso_token:
+        conn = TursoConnection(turso_url, turso_token)
     else:
-        p = Path(path) if path else DB_PATH
+        p = Path(path) if path else get_db_path()
         if str(p) != ":memory:":
             p.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(p), check_same_thread=False)
