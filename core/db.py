@@ -224,7 +224,7 @@ class TursoConnection:
         cur.execute(sql, params)
         return cur
 
-def executescript(self, script: str):
+    def executescript(self, script: str):
         """Executa um bloco de SQL separado por ';', statement a statement."""
         for stmt in _split_script(script):
             try:
