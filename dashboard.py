@@ -23,6 +23,10 @@ styles.inject()
 # ── Ligação ──────────────────────────────────────────────────────────────────
 @st.cache_resource
 def get_conn():
+    turso_url   = config.get_turso_url()
+    turso_token = config.get_turso_token()
+    if not turso_url or not turso_token:
+        st.error(f"Turso não configurado. TURSO_URL='{turso_url[:20] if turso_url else ''}' TURSO_TOKEN='{turso_token[:20] if turso_token else ''}'")
     return connect()
 
 
