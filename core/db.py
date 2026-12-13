@@ -200,6 +200,8 @@ class TursoConnection:
         ]}
         resp = requests.post(self._url, json=payload, headers=self._headers, timeout=30)
         if not resp.ok:
+            import streamlit as st
+            st.error(f"Turso HTTP {resp.status_code}: {resp.text[:500]}")
             raise sqlite3.OperationalError(
                 f"Turso HTTP {resp.status_code}: {resp.text[:200]}"
             )
