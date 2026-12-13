@@ -17,6 +17,16 @@ def raids_df(conn) -> pd.DataFrame:
 
 
 def raid_participation(conn, last_n: int = 4, state: str = "ended") -> pd.DataFrame:
+    if state == "ongoing":
+        return read_sql(
+            """SELECT rm.player_tag, rm.name, r.start_time,
+                      rm.attacks, rm.attack_limit, rm.loot
+               FROM raids r
+               JOIN raid_members rm ON rm.start_time = r.start_time
+               WHERE r.state = 'ongoing'
+               ORDER BY rm.attacks ASC""",
+            conn,
+        )
     return read_sql(
         """SELECT m.player_tag, m.name, r.start_time,
                   COALESCE(rm.attacks, 0) AS attacks,
