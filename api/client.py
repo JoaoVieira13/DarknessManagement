@@ -85,3 +85,9 @@ class CocApi:
 
     def cwl_war(self, war_tag: str) -> dict:
         return self._get(f"/clanwarleagues/wars/{_q(war_tag)}")
+
+    def locations(self) -> list:
+        return self._get("/locations?limit=200").get("items", [])
+
+    def search_clans(self, location_id: int, limit: int = 50) -> list:
+        return self._get(f"/clans?locationId={location_id}&limit={limit}").get("items", [])

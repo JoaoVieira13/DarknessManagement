@@ -11,6 +11,7 @@ from app.ui.tabs import (
     games,
     history,
     members,
+    recruit,
     score,
     wars,
 )
@@ -60,8 +61,8 @@ c4.metric("🏆 Pontos do clã", f"{int(last_snap['clan_points']):,}".replace(",
 st.markdown("<div style='margin-top:1.5rem'></div>", unsafe_allow_html=True)
 
 # ── Tabs ─────────────────────────────────────────────────────────────────────
-tab_members, tab_donations, tab_wars, tab_capital, tab_games, tab_score, tab_history, tab_events = st.tabs(
-    ["👥 Membros", "🎁 Doações", "⚔️ Guerras", "🏰 Capital", "🎯 Jogos", "🏆 Score", "📈 Histórico", "🚪 Entradas/Saídas"]
+tab_members, tab_donations, tab_wars, tab_capital, tab_games, tab_score, tab_history, tab_events, tab_recruit = st.tabs(
+    ["👥 Membros", "🎁 Doações", "⚔️ Guerras", "🏰 Capital", "🎯 Jogos", "🏆 Score", "📈 Histórico", "🚪 Entradas/Saídas", "🧲 Recrutamento"]
 )
 
 with tab_members:
@@ -87,3 +88,6 @@ with tab_history:
 
 with tab_events:
     events.render(conn)
+
+with tab_recruit:
+    recruit.render(conn)
