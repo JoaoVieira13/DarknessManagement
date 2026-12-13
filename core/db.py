@@ -199,7 +199,10 @@ class TursoConnection:
             {"type": "close"},
         ]}
         resp = requests.post(self._url, json=payload, headers=self._headers, timeout=30)
-        resp.raise_for_status()
+        if not resp.ok:
+            raise sqlite3.OperationalError(
+                f"Turso HTTP {resp.status_code}: {resp.text[:200]}"
+            )
         data = resp.json()
         result = data["results"][0]
         if result["type"] == "error":
@@ -221,10 +224,15 @@ class TursoConnection:
         cur.execute(sql, params)
         return cur
 
-    def executescript(self, script: str):
+def executescript(self, script: str):
         """Executa um bloco de SQL separado por ';', statement a statement."""
         for stmt in _split_script(script):
-            self._execute(stmt, [])
+            try:
+                self._execute(stmt, [])
+            except sqlite3.OperationalError as e:
+                # Ignora erros de "already exists" — idempotente
+                if "already exists" not in str(e):
+                    raise
 
     def executemany(self, sql: str, seq):
         for params in seq:
