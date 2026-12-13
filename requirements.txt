@@ -1,0 +1,7 @@
+requests>=2.31
+python-dotenv>=1.0
+pandas>=2.0
+streamlit>=1.50
+plotly>=5.0
+libsql-client>=0.3
+pytest>=8.0
