@@ -94,6 +94,7 @@ class CocApi:
         params = f"locationId={location_id}&limit={limit}"
         if min_points > 0:
             params += f"&minClanPoints={min_points}"
+        clans = self._get(f"/clans?{params}").get("items", [])
         if max_points > 0:
-            params += f"&maxClanPoints={max_points}"
-        return self._get(f"/clans?{params}").get("items", [])
+            clans = [c for c in clans if c.get("clanPoints", 0) <= max_points]
+        return clans
