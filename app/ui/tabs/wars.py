@@ -40,28 +40,53 @@ def render(conn) -> None:
         </div>
         """, unsafe_allow_html=True)
 
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Estado", state_label)
-        m2.metric("Adversário", war["opponent_name"] or "-")
-        m3.metric("Estrelas (nós × eles)", f"{int(war['clan_stars'] or 0)} × {int(war['opp_stars'] or 0)}")
-        if hours_left is None:
-            m4.metric("Tempo restante", "-")
-        elif hours_left <= 0:
-            m4.metric("Tempo restante", "terminou")
+        if war["state"] == "preparation":
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Estado", state_label)
+            m2.metric("Adversário", war["opponent_name"] or "-")
+            m3.metric("Tamanho", f"{int(war['team_size'] or 0)} vs {int(war['team_size'] or 0)}")
+            if hours_left is None:
+                m4.metric("Guerra começa em", "-")
+            elif hours_left <= 0:
+                m4.metric("Guerra começa em", "já começou")
+            else:
+                m4.metric("Guerra começa em", f"{hours_left:.1f} h")
+
+            st.caption(f"Dados de {war['updated_at']:%Y-%m-%d %H:%M} UTC.")
+
+            # Alinhamento da preparação
+            if lineup is not None and not lineup.empty:
+                section_header("🗺️", "Alinhamento")
+                st.dataframe(
+                    lineup[["map_position", "name", "th_level"]].rename(
+                        columns={"map_position": "Pos.", "name": "Nome", "th_level": "TH"}
+                    ),
+                    hide_index=True, use_container_width=True,
+                    height=35 * len(lineup) + 38,
+                )
         else:
-            m4.metric("Para o fim" if war["state"] == "inWar" else "Para o início", f"{hours_left:.1f} h")
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Estado", state_label)
+            m2.metric("Adversário", war["opponent_name"] or "-")
+            m3.metric("Estrelas (nós × eles)", f"{int(war['clan_stars'] or 0)} × {int(war['opp_stars'] or 0)}")
+            if hours_left is None:
+                m4.metric("Tempo restante", "-")
+            elif hours_left <= 0:
+                m4.metric("Tempo restante", "terminou")
+            else:
+                m4.metric("Para o fim", f"{hours_left:.1f} h")
 
-        st.caption(f"Dados de {war['updated_at']:%Y-%m-%d %H:%M} UTC.")
+            st.caption(f"Dados de {war['updated_at']:%Y-%m-%d %H:%M} UTC.")
 
-        if war["state"] == "inWar":
-            pending = lineup[lineup["left"] > 0]
-            section_header("🎯", f"Ainda por atacar: {len(pending)} de {len(lineup)}")
-            st.dataframe(
-                pending[["map_position", "name", "th_level", "left"]].rename(
-                    columns={"map_position": "Pos.", "name": "Nome", "th_level": "TH", "left": "Ataques por usar"}
-                ),
-                hide_index=True, use_container_width=True,
-            )
+            if war["state"] == "inWar":
+                pending = lineup[lineup["left"] > 0]
+                section_header("🎯", f"Ainda por atacar: {len(pending)} de {len(lineup)}")
+                st.dataframe(
+                    pending[["map_position", "name", "th_level", "left"]].rename(
+                        columns={"map_position": "Pos.", "name": "Nome", "th_level": "TH", "left": "Ataques por usar"}
+                    ),
+                    hide_index=True, use_container_width=True,
+                )
 
     section_header("📋", "Desempenho por jogador")
     f1, f2 = st.columns(2)
