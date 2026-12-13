@@ -12,11 +12,18 @@ def render(conn) -> None:
     # ── Pesquisa em massa ────────────────────────────────────────────────────
     section_header("🔍", "Pesquisa em massa")
     s1, s2, s3, s4, s5 = st.columns(5)
-    country   = s1.text_input("País (código)", "PT")
-    min_th    = s2.number_input("TH mínimo", 1, 30, 13)
-    min_don   = s3.number_input("Doações mínimas", 0, 100000, 200, step=100)
-    min_tro   = s4.number_input("Troféus mínimos", 0, 10000, 0, step=100)
-    max_clans = s5.number_input("Clãs a percorrer", 10, 500, 50, step=10)
+    country       = s1.text_input("País (código)", "PT")
+    min_th        = s2.number_input("TH mínimo", 1, 30, 13)
+    min_don       = s3.number_input("Doações mínimas", 0, 100000, 200, step=100)
+    min_tro       = s4.number_input("Troféus mínimos", 0, 10000, 0, step=100)
+    max_clans     = s5.number_input("Clãs a percorrer", 10, 500, 50, step=10)
+
+    st.caption("Pontos do clã: limita a que tipo de clãs pertençam os jogadores. 0 = sem limite.")
+    p1, p2 = st.columns(2)
+    min_clan_pts = p1.number_input("Pontos mínimos do clã", 0, 100000, 0, step=1000,
+                                    help="Ex: 20000 para clãs medianos. 0 = sem mínimo.")
+    max_clan_pts = p2.number_input("Pontos máximos do clã", 0, 100000, 0, step=1000,
+                                    help="Ex: 40000 para excluir os tops. 0 = sem máximo.")
 
     if st.button("🔎 Pesquisar"):
         bar = st.progress(0.0)
@@ -24,7 +31,9 @@ def render(conn) -> None:
             st.session_state["scan"] = recruit.scan(
                 CocApi(config.get_coc_token(), config.get_api_base()),
                 country, config.get_clan_tag(),
-                min_th, min_don, min_tro, int(max_clans), bar.progress,
+                min_th, min_don, min_tro, int(max_clans),
+                int(min_clan_pts), int(max_clan_pts),
+                bar.progress,
             )
         except (CocApiError, ValueError) as exc:
             st.error(str(exc))
@@ -40,7 +49,7 @@ def render(conn) -> None:
             table.rename(columns={
                 "player_tag": "Tag", "name": "Nome", "th_level": "TH",
                 "donations": "Doações", "trophies": "Troféus",
-                "clan_name": "Clã atual", "perfil": "Perfil",
+                "clan_name": "Clã atual", "clan_points": "Pts clã", "perfil": "Perfil",
             }),
             hide_index=True, use_container_width=True,
             column_config={"Perfil": st.column_config.LinkColumn(display_text="Abrir no jogo")},

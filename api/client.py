@@ -89,5 +89,11 @@ class CocApi:
     def locations(self) -> list:
         return self._get("/locations?limit=200").get("items", [])
 
-    def search_clans(self, location_id: int, limit: int = 50) -> list:
-        return self._get(f"/clans?locationId={location_id}&limit={limit}").get("items", [])
+    def search_clans(self, location_id: int, limit: int = 50,
+                     min_points: int = 0, max_points: int = 0) -> list:
+        params = f"locationId={location_id}&limit={limit}"
+        if min_points > 0:
+            params += f"&minClanPoints={min_points}"
+        if max_points > 0:
+            params += f"&maxClanPoints={max_points}"
+        return self._get(f"/clans?{params}").get("items", [])

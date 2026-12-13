@@ -39,13 +39,13 @@ def evaluate(api, conn, tag: str) -> str:
 
 
 def scan(api, country_code: str, own_tag: str, min_th=1, min_donations=0, min_trophies=0,
-         max_clans=50, progress=None) -> pd.DataFrame:
+         max_clans=50, min_clan_points=0, max_clan_points=0, progress=None) -> pd.DataFrame:
     """Percorre clãs de um país e devolve os membros que cumprem os mínimos."""
     code = country_code.strip().upper()
     location = next((l for l in api.locations() if l.get("isCountry") and l.get("countryCode") == code), None)
     if location is None:
         raise ValueError(f"País desconhecido: {code}")
-    clans = api.search_clans(location["id"], max_clans)
+    clans = api.search_clans(location["id"], max_clans, min_clan_points, max_clan_points)
     found = {}
     for i, c in enumerate(clans, start=1):
         if progress:
@@ -67,8 +67,8 @@ def scan(api, country_code: str, own_tag: str, min_th=1, min_donations=0, min_tr
                 except CocApiError:
                     continue
             if th is not None and th >= min_th:
-                found[m["tag"]] = (m["tag"], m.get("name"), th, donations, trophies, c.get("name"))
-    cols = ["player_tag", "name", "th_level", "donations", "trophies", "clan_name"]
+                found[m["tag"]] = (m["tag"], m.get("name"), th, donations, trophies, c.get("name"), c.get("clanPoints", 0))
+    cols = ["player_tag", "name", "th_level", "donations", "trophies", "clan_name", "clan_points"]
     return pd.DataFrame(found.values(), columns=cols).sort_values(["th_level", "donations"], ascending=False)
 
 
