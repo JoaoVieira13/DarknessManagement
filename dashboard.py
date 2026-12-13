@@ -22,11 +22,11 @@ styles.inject()
 
 # ── Ligação ──────────────────────────────────────────────────────────────────
 @st.cache_resource
-def get_conn(path: str):
-    return connect(path)
+def get_conn():
+    return connect()
 
 
-conn = get_conn(str(config.DB_PATH))
+conn = get_conn()
 clan_history = analytics.clan_history(conn)
 
 # ── Cabeçalho ────────────────────────────────────────────────────────────────
